@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aura Drive AI: Command Console</title>
+    
+
+<script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        // Theme: Brighter Luxury - Deep Charcoal, Amber Gold
+                        'primary-bg-dark': '#1a1a1a', // Darker background for contrast
+                        'secondary-card-dark': '#2c2c2c', // Slightly lighter for card
+                        'accent-gold': '#ffb703', // Brighter, more vibrant Gold
+                        'accent-gold-light': '#ffdd00', // Even lighter gold for highlights
+                        'accent-gold-dark': '#fb8500', // Deeper gold for gradients
+                        'text-light': '#f8f9fa', // Near white for readability
+                        'text-muted': '#b0b0b0', // Soft gray for secondary text
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Luxury Background with Radial Gradient */
+        body {
+            background-color: #1a1a1a; /* Base dark color */
+            background-image: radial-gradient(circle at top left, #3a3a3a 0%, transparent 40%),
+                              radial-gradient(circle at bottom right, #2c2c2c 0%, transparent 40%);
+            background-blend-mode: overlay;
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Custom scrollbar for a polished look */
+        #chat-history::-webkit-scrollbar {
+            width: 8px;
+        }
+        #chat-history::-webkit-scrollbar-thumb {
+            background-color: '#ffb703'; /* Bright Gold scrollbar */
+            border-radius: 4px;
+        }
+        
+        /* Chat History background */
+        #chat-history {
+            background-color: #2c2c2c; /* Slightly lighter than main background */
+        }
+
+        /* User bubble: clean and elegant, slightly brighter */
+        .user-bubble {
+            background-color: #4a4a4a; /* Medium-dark gray */
+            color: #f8f9fa;
+            border-radius: 1rem 1rem 0.25rem 1rem; 
+            box-shadow: 0 4px 8px -2px rgba(0, 0, 0, 0.4);
+            border: 1px solid #5a5a5a;
+        }
+        
+        /* Bot bubble: trimmed in gold for a luxury feel, slightly brighter */
+        .bot-bubble {
+            background-color: #383838; /* Darker, but not black */
+            color: #f8f9fa;
+            border: 1px solid #ffb703; /* Vibrant Gold border */
+            border-radius: 1rem 1rem 1rem 0.25rem; 
+            box-shadow: 0 4px 12px 0px rgba(255, 183, 3, 0.3); /* Stronger gold glow */
+        }
+    </style>
+</head>
+<body class="bg-primary-bg-dark flex items-center justify-center min-h-screen p-4">
+
+    
+
+<div class="w-full max-w-lg bg-secondary-card-dark/90 backdrop-blur-sm shadow-2xl rounded-3xl flex flex-col h-[85vh] overflow-hidden border-4 border-accent-gold-light">
+
+        
+
+<header class="p-4 bg-gradient-to-r from-secondary-card-dark to-primary-bg-dark border-b-2 border-accent-gold/70 text-text-light shadow-lg">
+            <h1 class="text-3xl font-extrabold flex items-center space-x-2 text-accent-gold-light">
+                💎 Aura Drive AI
+            </h1>
+            <p class="text-sm opacity-80 text-text-muted">The Automotive Intelligence Interface</p>
+        </header>
+
+        
+
+<div id="chat-history" class="flex-grow p-4 space-y-4 overflow-y-auto">
+            
+
+<div class="flex justify-start">
+                <div class="max-w-xs md:max-w-md p-3 bot-bubble shadow-md">
+                    <p>Welcome. I am the Aura Drive AI console, at your service. Please inquire about <strong>EVs</strong>, <strong>Hybrid Systems</strong>, <strong>ADAS safety features</strong>, or request a calculation like <strong>400 * 1.2</strong>.</p>
+                </div>
+            </div>
+        </div>
+
+        
+
+<div class="p-4 border-t-2 border-gray-700 bg-primary-bg-dark">
+            <div class="flex space-x-3">
+                <input type="text" id="user-input" placeholder="Inquire about horsepower, batteries..."
+                       class="flex-grow p-3 border-2 border-gray-600 bg-gray-800 text-text-light rounded-full focus:outline-none focus:ring-4 focus:ring-accent-gold/70 transition duration-200 placeholder-text-muted">
+                <button id="send-btn"
+                        class="px-5 py-3 bg-accent-gold text-primary-bg-dark font-black tracking-wide rounded-full shadow-lg hover:shadow-xl hover:bg-accent-gold-dark transition duration-300 active:scale-95"
+                        title="Engage">
+                    ENGAGE
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global elements
+        const chatHistory = document.getElementById('chat-history');
+        const userInput = document.getElementById('user-input');
+        const sendBtn = document.getElementById('send-btn');
+
+        // --- Core Chatbot Logic ---
+        
+        // Function to handle simple math calculation
+        function solveMath(query) {
+            // Regex to match simple arithmetic (numbers and operators)
+            const mathRegex = /(-?\d+(\.\d+)?)\s*([+\-*/])\s*(-?\d+(\.\d+)?)/;
+            const match = query.match(mathRegex);
+
+            if (match) {
+                const num1 = parseFloat(match[1]);
+                const operator = match[3];
+                const num2 = parseFloat(match[4]);
+                let result;
+
+                switch (operator) {
+                    case '+': result = num1 + num2; break;
+                    case '-': result = num1 - num2; break;
+                    case '*': result = num1 * num2; break;
+                    case '/':
+                        if (num2 === 0) return "Error: Division by zero is a systems failure. Operation aborted.";
+                        result = num1 / num2;
+                        break;
+                    default: return null;
+                }
+                
+                const formattedResult = result % 1 !== 0 ? result.toFixed(2) : result.toFixed(0);
+                return `Calculation complete. ${num1} ${operator} ${num2} = <strong>${formattedResult}</strong>`;
+            }
+            return null;
+        }
+
+
+        // Simple Q&A data structure for Automotive Topics.
+        // Total queries: 107
+        const rawResponses = [
+            // === 1. STANDARD INTERACTIONS (5) ===
+            { query: "hello|hi|hey", reply: "Good day. The systems are online and ready. How may I assist you?" },
+            { query: "how are you|how is it going", reply: "All parameters are nominal. I am operating at peak refinement. Please proceed with your query." },
+            { query: "thank you|thanks|cheers", reply: "You are most welcome. Is there anything else?" },
+            { query: "bye|goodbye", reply: "Acknowledged. Powering down the interface. Farewell." },
+            { query: "what can you do|your capabilities", reply: "I am programmed to provide information on <strong>Internal Combustion Engines</strong>, <strong>Electric Vehicle Systems</strong>, <strong>ADAS safety</strong>, and to perform simple arithmetic." },
+            
+            // === 2. VERY BASIC CONCEPTS (7 new) ===
+            { query: "what is a car|what's a vehicle", reply: "A <strong>Car (Automobile)</strong> is a motorized vehicle designed to transport people or goods on roads. It generally has four wheels and an engine or motor." },
+            { query: "what is gasoline|what is gas", reply: "<strong>Gasoline (Petrol or Gas)</strong> is a flammable liquid fuel primarily derived from petroleum, used to power internal combustion engines." },
+            { query: "what is a tire|what is a wheel", reply: "A <strong>Tire</strong> is a rubber cushion mounted around a **Wheel** rim, providing traction, absorbing road shock, and supporting the vehicle's weight." },
+            { query: "what is a brake|how do i stop the car", reply: "A <strong>Brake</strong> is a mechanical system that slows or stops the motion of the wheels by applying friction. They are critical for safety." },
+            { query: "what is a steering wheel", reply: "The <strong>Steering Wheel</strong> is the control device the driver uses to change the direction of the vehicle's wheels and guide its movement." },
+            { query: "what is an odometer|what is mileage", reply: "The <strong>Odometer</strong> is an instrument that measures and displays the total distance (mileage) a vehicle has traveled since it was manufactured." },
+            { query: "what is a car key|how to start a car", reply: "A <strong>Car Key</strong> (or electronic fob) is used to unlock the vehicle and activate the ignition system, allowing the engine or motor to start." },
+
+
+            // === 3. CORE COMBUSTION ENGINES (15) ===
+            { query: "horsepower|what is horsepower", reply: "<strong>Horsepower (hp)</strong> is the measurement of an engine's rate of work. It is a key indicator of a vehicle's performance and top speed capabilities." },
+            { query: "torque|what is torque", reply: "<strong>Torque</strong> is the rotational or 'twisting' force generated by the engine, most critical for acceleration and towing capacity." },
+            { query: "four-stroke cycle|otto cycle", reply: "The <strong>Four-Stroke Otto Cycle</strong> is the fundamental process of an gasoline engine: <strong>Intake</strong>, <strong>Compression</strong>, <strong>Power</strong> (Combustion), and <strong>Exhaust</strong>." },
+            { query: "turbocharger|what is a turbocharger", reply: "A <strong>Turbocharger</strong> is a forced induction device that uses exhaust gases to spin a turbine, which compresses the air entering the engine, thereby increasing power." },
+            { query: "supercharger|what is a supercharger", reply: "A <strong>Supercharger</strong> is a mechanically-driven compressor, powered by the engine's crankshaft, that forces more air into the cylinders for an immediate power boost without lag." },
+            { query: "compression ratio", reply: "The <strong>Compression Ratio</strong> is the ratio between the cylinder volume at its largest (piston down) and smallest (piston up) states. A higher ratio typically yields greater thermal efficiency." },
+            { query: "catalytic converter", reply: "A <strong>Catalytic Converter</strong> is a critical emissions control component that uses precious metals to catalyze chemical reactions, converting pollutants into less harmful gases." },
+            { query: "fuel injection|direct injection", reply: "<strong>Fuel Injection</strong> atomizes fuel for combustion. <strong>Direct Injection (GDI)</strong> sprays fuel directly into the combustion chamber, offering superior precision and efficiency." },
+            { query: "hybrid vehicle|phev", reply: "A <strong>Hybrid Vehicle</strong> utilizes both an ICE and an electric motor. A <strong>PHEV (Plug-in Hybrid)</strong> features a larger battery, allowing for extended all-electric driving." },
+            { query: "all-wheel drive|awd|4wd", reply: "<strong>All-Wheel Drive (AWD)</strong> intelligently distributes power to all four wheels for traction. <strong>4WD</strong> is a more robust system, often selectable, designed for off-road durability." },
+            { query: "disc brakes|how disc brakes work", reply: "<strong>Disc Brakes</strong> employ a hydraulic caliper to press brake pads against a spinning disc (rotor). They are prized for their heat dissipation and consistent performance." },
+            { query: "anti-lock braking system|abs", reply: "<strong>ABS (Anti-lock Braking System)</strong> is a safety system that prevents wheel lock-up under hard braking, allowing the driver to retain steering control." },
+            { query: "suspension types|active suspension", reply: "Common <strong>Suspension Types</strong> include MacPherson struts and multi-link. <strong>Active Suspensions</strong> uses sensors and actuators to continuously adjust damping for optimal ride comfort and handling." },
+            { query: "transmission|gearbox|dual-clutch", reply: "The <strong>Transmission</strong> optimizes engine power by managing gear ratios. A <strong>Dual-Clutch Transmission (DCT)</strong> offers millisecond-fast, automated shifts for high performance." },
+            { query: "diesel engine", reply: "A <strong>Diesel Engine</strong> is a compression-ignition engine. It compresses air to a high temperature, igniting the fuel upon injection, and is known for high torque and efficiency." },
+
+            // === 4. CORE ELECTRIC VEHICLES (15) ===
+            { query: "ev battery|lithium-ion battery", reply: "Modern <strong>EVs</strong> primarily use <strong>Lithium-Ion Batteries</strong> for their high energy density and rechargeability. They are complex systems requiring precise thermal management." },
+            { query: "regenerative braking|regen", reply: "<strong>Regenerative Braking</strong> is a key EV technology where the electric motor reverses its operation during deceleration, acting as a generator to recapture energy and charge the battery." },
+            { query: "ev range|electric range", reply: "<strong>EV Range</strong> is the maximum distance a vehicle can travel on a single charge. This is influenced by battery size (kWh), aerodynamic efficiency, and ambient temperature." },
+            { query: "charging levels|level 1 2 3 charging", reply: "<strong>Level 1</strong> is standard 120V (slow). <strong>Level 2</strong> is 240V (home/public). <strong>Level 3 (DC Fast Charging)</strong> provides high-voltage DC power for rapid charging." },
+            { query: "dc fast charging|dcfc", reply: "<strong>DC Fast Charging (DCFC)</strong> bypasses the vehicle's onboard AC charger, supplying high-power DC electricity directly to the battery for replenishment in as little as 20-30 minutes." },
+            { query: "electric motor|how electric motor works", reply: "An <strong>Electric Motor</strong> generates motive force by passing electricity through a stator (stationary part) to create a rotating magnetic field, which spins the rotor (moving part)." },
+            { query: "thermal management system|battery cooling", reply: "The <strong>Battery Thermal Management System (BTMS)</strong> is vital for EV longevity. It uses liquid or air cooling to maintain the battery pack in its ideal operating temperature range." },
+            { query: "kilowatt-hour|kwh", reply: "The <strong>Kilowatt-hour (kWh)</strong> is a unit of energy, not power. In EVs, it measures the storage capacity of the battery pack, analogous to the 'gallons' in a fuel tank." },
+            { query: "range anxiety|what is range anxiety", reply: "<strong>Range Anxiety</strong> is a driver's concern about the EV's battery charge being insufficient to reach their destination or a charging station." },
+            { query: "vehicle-to-grid|v2g", reply: "<strong>Vehicle-to-Grid (V2G)</strong> technology enables a parked EV to discharge its battery back into the power grid, acting as a mobile energy reserve to support grid stability." },
+            { query: "heat pump|ev heat pump", reply: "An <strong>EV Heat Pump</strong> is a highly efficient climate control system that can move heat from the outside air into the cabin, consuming far less energy than traditional resistance heaters." },
+            { query: "skateboard platform", reply: "The <strong>Skateboard Platform</strong> is a common EV architecture where the battery is a flat pack under the floor, and motors are placed at the axles. This lowers the center of gravity and maximizes interior space." },
+            { query: "permanent magnet motor", reply: "<strong>Permanent Magnet (PMSM)</strong> motors are common in EVs, using powerful magnets in the rotor. They are known for high efficiency and power density." },
+            { query: "induction motor|ac motor", reply: "<strong>AC Induction Motors</strong> are another EV motor type. They are robust and cost-effective, creating a magnetic field in the rotor via electromagnetic induction." },
+            { query: "efficiency of ev|ev efficiency|mpge", reply: "<strong>EV Efficiency</strong> is measured in kWh per 100 miles (or miles/kWh). It is also expressed as <strong>MPGe</strong> (Miles Per Gallon equivalent) to compare with gasoline vehicles." },
+
+            // === 5. SAFETY & DRIVER ASSISTANCE (ADAS) (15) ===
+            { query: "adaptive cruise control|acc", reply: "<strong>Adaptive Cruise Control (ACC)</strong> automatically adjusts vehicle speed to maintain a preset safe distance from the vehicle ahead using radar and camera inputs." },
+            { query: "lane keep assist|lka", reply: "<strong>Lane Keep Assist (LKA)</strong> monitors lane markings and provides gentle steering input to help keep the vehicle centered within its lane, correcting accidental drifts." },
+            { query: "blind spot monitoring|bsm", reply: "<strong>Blind Spot Monitoring (BSM)</strong> uses sensors to detect vehicles in the driver's blind spot and alerts the driver, typically with a light in the side mirror." },
+            { query: "electronic stability control|esc", reply: "<strong>Electronic Stability Control (ESC)</strong> automatically detects and attempts to prevent skids. It selectively brakes individual wheels and/or reduces engine power to correct the vehicle's path." },
+            { query: "traction control system|tcs", reply: "The <strong>Traction Control System (TCS)</strong> prevents loss of traction by monitoring wheel spin and applying brakes or cutting power to restore grip during acceleration." },
+            { query: "airbags|air bag deployment", reply: "<strong>Airbags</strong> are inflatable restraint systems designed to deploy in milliseconds during a collision to cushion occupants and prevent serious impact injuries." },
+            { query: "tire pressure monitoring system|tpms", reply: "The <strong>Tire Pressure Monitoring System (TPMS)</strong> uses sensors in the tires to warn the driver when one or more tires are significantly under-inflated, which is a safety risk." },
+            { query: "forward collision warning|fcw", reply: "<strong>Forward Collision Warning (FCW)</strong> uses radar/camera to alert the driver of an impending frontal crash, prompting them to take corrective action." },
+            { query: "automatic emergency braking|aeb", reply: "<strong>Automatic Emergency Braking (AEB)</strong> is an ADAS function that can automatically apply the brakes if the driver fails to respond to a FCW in time to avoid a collision." },
+            { query: "rear cross traffic alert|rcta", reply: "<strong>Rear Cross Traffic Alert (RCTA)</strong> warns the driver of approaching vehicles from the sides when backing out of a parking space." },
+            { query: "parking assist|self-parking", reply: "<strong>Parking Assist</strong> systems use sensors and cameras to identify parking spots and can automatically steer the vehicle into the space while the driver manages speed." },
+            { query: "lidar|radar adas", reply: "<strong>LIDAR and RADAR</strong> are key sensors for ADAS. RADAR measures distance and speed, while LIDAR uses pulsed laser light to measure distances and create high-resolution 3D maps." },
+            { query: "structural safety|crumple zones", reply: "<strong>Crumple Zones</strong> are structural areas of a vehicle designed to deform and collapse during a crash, absorbing kinetic energy and protecting the passenger cabin." },
+            { query: "v2x|vehicle-to-everything", reply: "<strong>Vehicle-to-Everything (V2X)</strong> is a communication system allowing vehicles to exchange information with other vehicles (V2V), infrastructure (V2I), and pedestrians (V2P) to improve safety." },
+            { query: "driver monitoring system|dms", reply: "A <strong>Driver Monitoring System (DMS)</strong> uses internal cameras to track the driver's head, eye, and gaze movements to detect signs of fatigue or distraction." },
+
+            // === 6. FUELS & ENVIRONMENT (10) ===
+            { query: "octane rating|what is octane", reply: "The <strong>Octane Rating</strong> measures a fuel's resistance to 'knocking' or pre-ignition in a spark-ignition engine. Higher performance engines often require higher octane fuel." },
+            { query: "e85|ethanol fuel", reply: "<strong>E85</strong> is a blend of up to 85% ethanol and 15% gasoline. It requires a 'Flex Fuel' vehicle but offers a higher octane rating, though with lower energy density." },
+            { query: "biodiesel|b20", reply: "<strong>Biodiesel</strong> is a clean-burning fuel derived from vegetable oils or animal fats. B20 refers to a common blend of 20% biodiesel and 80% petroleum diesel." },
+            { query: "fuel economy|mpg", reply: "<strong>Fuel Economy</strong>, typically measured in <strong>MPG (Miles Per Gallon)</strong>, indicates how efficiently a vehicle converts fuel into distance traveled." },
+            { query: "co2 emissions|nox", reply: "<strong>CO2 (Carbon Dioxide)</strong> is a greenhouse gas, while <strong>NOx (Nitrogen Oxides)</strong> are air pollutants. Emission control systems target both." },
+            { query: "zero emission vehicle|zev", reply: "A <strong>Zero Emission Vehicle (ZEV)</strong> is defined as a vehicle that produces no tailpipe pollutants from its own operation. This includes pure EVs and FCEVs." },
+            { query: "carbon footprint of a car", reply: "A vehicle's <strong>Carbon Footprint</strong> includes emissions from manufacturing, fuel/energy production, daily operation, and end-of-life disposal." },
+            { query: "oil viscosity|5w-30", reply: "<strong>Oil Viscosity</strong> measures its resistance to flow. The code <strong>5W-30</strong> means the oil behaves like a grade 5 (W=Winter) oil when cold and a grade 30 oil when hot." },
+            { query: "engine oil function", reply: "The primary function of <strong>Engine Oil</strong> is to lubricate moving parts, reduce friction, dissipate heat, prevent corrosion, and suspend contaminants." },
+            { query: "diesel exhaust fluid|def", reply: "<strong>Diesel Exhaust Fluid (DEF)</strong> is a non-toxic liquid injected into the exhaust stream of modern diesel engines to chemically reduce harmful NOx emissions into harmless nitrogen and water." },
+
+            // === 7. VEHICLE DYNAMICS & TIRES (15) ===
+            { query: "camber|caster|toe alignment", reply: "<strong>Camber, Caster, and Toe</strong> are the three primary angles of wheel alignment, dictating how the tires contact the road and critically affecting steering and tire wear." },
+            { query: "understeer|oversteer", reply: "<strong>Understeer</strong> is when the car turns less than intended (front tires slide). <strong>Oversteer</strong> is when the car turns more than intended (rear tires slide)." },
+            { query: "tire sidewall|aspect ratio", reply: "The <strong>Tire Sidewall</strong> contains its specifications. The <strong>Aspect Ratio</strong> (e.g., 55 in 205/55R16) is the height of the sidewall as a percentage of the tire's width." },
+            { query: "tire load index|load rating", reply: "The <strong>Tire Load Index</strong> is a numerical code that corresponds to the maximum weight capacity, in pounds or kilograms, that the tire can support when properly inflated." },
+            { query: "tire speed rating|speed index", reply: "The <strong>Tire Speed Rating</strong> is an alphabetic code indicating the maximum safe speed at which the tire can carry a load under specified service conditions." },
+            { query: "hydroplaning|aquaplaning", reply: "<strong>Hydroplaning</strong> occurs when a layer of water builds up between the tire tread and the road surface, causing the tire to lose contact and traction." },
+            { query: "unsprung weight|sprung weight", reply: "<strong>Unsprung Weight</strong> refers to the mass of the vehicle supported by the suspension (wheels, tires, brakes). Minimizing it improves handling and ride quality." },
+            { query: "center of gravity|cg", reply: "The <strong>Center of Gravity (CG)</strong> is the point where the total weight of the vehicle is concentrated. A lower CG significantly improves handling and reduces body roll." },
+            { query: "sway bar|anti-roll bar", reply: "A <strong>Sway Bar (Anti-Roll Bar)</strong> is a torsion spring that connects opposing wheels, reducing body roll and keeping the car flatter during cornering." },
+            { query: "coilover|coil over shock", reply: "A <strong>Coilover</strong> is a suspension unit where the coil spring is mounted over the shock absorber. It often allows for adjustable ride height and damping." },
+            { query: "differential|diff", reply: "The <strong>Differential</strong> is a mechanical assembly that allows the wheels on the same axle to rotate at different speeds, which is essential for turning corners." },
+            { query: "limited slip differential|lsd", reply: "A <strong>Limited Slip Differential (LSD)</strong> automatically limits the difference in rotational speed between two wheels on the same axle, improving traction in low-grip conditions." },
+            { query: "tire compound", reply: "The <strong>Tire Compound</strong> refers to the blend of rubber and chemical additives used in the tread, determining grip, durability, and temperature suitability (e.g., summer vs. winter)." },
+            { query: "tread depth|tire depth minimum", reply: "<strong>Tread Depth</strong> is the measurement from the top of the tread rubber to the bottom of the tire's deepest grooves. Low depth severely increases hydroplaning risk." },
+            { query: "wheel offset|rim offset", reply: "<strong>Wheel Offset</strong> is the distance from the centerline of the wheel to the hub mounting surface, affecting the wheel's position relative to the fender and suspension." },
+
+            // === 8. MAINTENANCE & DIAGNOSTICS (10) ===
+            { query: "check engine light|cel", reply: "The <strong>Check Engine Light (CEL)</strong> illuminates when the vehicle's On-Board Diagnostic (OBD-II) system detects a fault in the emission control or engine management system." },
+            { query: "on-board diagnostics|obd-ii", reply: "<strong>OBD-II</strong> is a standardized system providing real-time data and Diagnostic Trouble Codes (DTCs) from the vehicle's engine control unit (ECU) for technicians." },
+            { query: "service intervals|oil change frequency", reply: "<strong>Service Intervals</strong> (time/mileage) are manufacturer recommendations for maintenance (oil, filters, fluids) essential for preventing premature wear and ensuring longevity." },
+            { query: "spark plug|ignition", reply: "A <strong>Spark Plug</strong> ignites the compressed air-fuel mixture in gasoline engines via an electrical spark, initiating the combustion power stroke." },
+            { query: "timing belt|timing chain", reply: "The <strong>Timing Belt or Chain</strong> synchronizes the rotation of the crankshaft and the camshaft(s), ensuring the engine valves open and close at the precise moment." },
+            { query: "coolant|antifreeze function", reply: "<strong>Coolant (Antifreeze)</strong> circulates through the engine to absorb excess heat and prevent engine components from overheating, while also protecting against freezing." },
+            { query: "brake fluid|importance of brake fluid", reply: "<strong>Brake Fluid</strong> is the hydraulic medium that transfers the force from the brake pedal to the wheel calipers/drums. It must resist heat and remain incompressible." },
+            { query: "air filter|engine air filter", reply: "The <strong>Air Filter</strong> prevents dust, dirt, and debris from entering the engine's combustion chambers. A clogged filter reduces performance and fuel efficiency." },
+            { query: "p0 code|diagnostic code", reply: "A <strong>P0 Code</strong> is a generic OBD-II Diagnostic Trouble Code, indicating an issue related to the Powertrain, such as the engine, transmission, or associated sensors." },
+            { query: "12v battery life|car battery failure", reply: "The <strong>12V Battery</strong> powers the starting circuit and auxiliary electronics. Signs of failure include slow cranking or dim lights when the engine is off." },
+
+            // === 9. HISTORICAL & FUTURE TECH (15) ===
+            { query: "wankel engine|rotary engine", reply: "The <strong>Wankel Engine</strong> (Rotary Engine) uses a triangular rotor inside an oval housing to generate power. It is known for its smooth operation and high power-to-weight ratio." },
+            { query: "carburetor|old fuel system", reply: "A <strong>Carburetor</strong> is a mechanical device used in older engines to mix air and fuel in the proper ratio for combustion before fuel injection systems were adopted." },
+            { query: "autonomous driving levels|l5 autonomy", reply: "The SAE defines 6 levels (L0-L5) of autonomy. <strong>L5 (Full Autonomy)</strong> means the vehicle can operate entirely on its own in all conditions, requiring no human intervention." },
+            { query: "hydrogen fuel cell vehicle|fcev", reply: "A <strong>Hydrogen Fuel Cell Vehicle (FCEV)</strong> generates electricity by combining hydrogen and oxygen in a fuel cell stack, producing only water vapor as a byproduct." },
+            { query: "steam engine car", reply: "The <strong>Steam Engine Car</strong> was one of the earliest forms of self-propelled vehicles, using heat to create pressurized steam that drove pistons. They were popular in the late 19th century." },
+            { query: "aerodynamics|coefficient of drag|cd", reply: "<strong>Aerodynamics</strong> is the study of air interaction. The <strong>Coefficient of Drag (Cd)</strong> is a unitless measure of an object's resistance to air movement; a lower number is better." },
+            { query: "monocoque chassis|unibody", reply: "A <strong>Monocoque</strong> (or Unibody) chassis integrates the body and frame into a single structural unit. This design is lighter, safer, and stiffer than older body-on-frame designs." },
+            { query: "body-on-frame|ladder frame", reply: "A <strong>Body-on-Frame</strong> structure mounts the vehicle body onto a separate, sturdy ladder-like frame. It is common in heavy-duty trucks and large SUVs for robustness." },
+            { query: "telematics|vehicle telemetry", reply: "<strong>Telematics</strong> is the technology that sends, receives, and stores information via telecommunication devices in conjunction with control devices, often used for GPS and diagnostics." },
+            { query: "ota updates|over-the-air updates", reply: "<strong>Over-The-Air (OTA) Updates</strong> allow a vehicle's software and firmware to be upgraded remotely, improving functionality, fixing bugs, and adding new features without a dealer visit." },
+            { query: "solid-state battery|ssb", reply: "A <strong>Solid-State Battery (SSB)</strong> replaces the liquid electrolyte in Li-ion batteries with a solid compound, promising significantly higher energy density, faster charging, and improved safety." },
+            { query: "inductive charging|wireless charging", reply: "<strong>Inductive Charging</strong> allows an EV to wirelessly receive power when parked over a charging pad, using electromagnetic fields to transfer energy." },
+            { query: "automotive ethernet|can bus", reply: "<strong>Automotive Ethernet</strong> is a high-speed network for vehicles, complementing the older, lower-speed <strong>CAN Bus</strong>, to handle the vast data requirements of modern ADAS and infotainment systems." },
+            { query: "variable valve timing|vvt", reply: "<strong>Variable Valve Timing (VVT)</strong> systems adjust the time when an engine's intake and exhaust valves open and close, optimizing performance and efficiency across the RPM range." },
+            { query: "continuously variable transmission|cvt", reply: "A <strong>Continuously Variable Transmission (CVT)</strong> uses a belt and pulley system to provide an infinite range of gear ratios, optimizing engine speed for any driving condition, often improving fuel economy." },
+        ];
+
+        // Pre-process the responses: convert string patterns into case-insensitive RegExp objects
+        const responses = rawResponses.map(item => ({
+            query: new RegExp(item.query, 'i'),
+            reply: item.reply
+        }));
+
+
+        // Function to get bot response
+        function getBotResponse(userText) {
+            const normalizedText = userText.toLowerCase().trim();
+
+            // 1. Check for Math Problems first
+            const mathResult = solveMath(normalizedText);
+            if (mathResult) {
+                return mathResult;
+            }
+
+            // 2. Check for Auto Q&A
+            for (const item of responses) {
+                if (item.query.test(normalizedText)) {
+                    // Bot responses already contain <strong> tags, so we're good.
+                    return item.reply;
+                }
+            }
+            
+            // 3. Fallback
+            return "I am sorry, that query is not in my primary database. Please rephrase your inquiry regarding automotive systems, EV technology, or simple arithmetic.";
+        }
+
+        // Function to create and display a chat message bubble
+        function displayMessage(text, sender) {
+            const messageContainer = document.createElement('div');
+            messageContainer.className = `flex ${sender === 'user' ? 'justify-end' : 'justify-start'}`;
+
+            const bubble = document.createElement('div');
+            const bubbleClasses = sender === 'user' ? 'user-bubble' : 'bot-bubble';
+            
+            bubble.className = `max-w-xs md:max-w-md p-3 shadow-md ${bubbleClasses}`;
+            bubble.innerHTML = text; // Use innerHTML to allow for bolding
+
+            messageContainer.appendChild(bubble);
+            chatHistory.appendChild(messageContainer);
+
+            // Scroll to the bottom to show the newest message
+            chatHistory.scrollTop = chatHistory.scrollHeight;
+        }
+
+        // Main function to handle user input
+        function handleChat() {
+            const userText = userInput.value.trim();
+            if (userText === '') return;
+
+            // 1. Display User Message
+            displayMessage(userText, 'user');
+            userInput.value = ''; // Clear input
+
+            // 2. Simulate typing and get Bot Response
+            setTimeout(() => {
+                const botResponse = getBotResponse(userText);
+                displayMessage(botResponse, 'bot');
+            }, 700);
+        }
+
+        // --- Event Listeners ---
+        sendBtn.addEventListener('click', handleChat);
+        userInput.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter') {
+                event.preventDefault(); 
+                handleChat();
+            }
+        });
+    </script>
+</body>
+</html>
